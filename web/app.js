@@ -82,7 +82,7 @@ async function formAction(form, action) {
   try {
     await action();
   } catch (error) {
-    if (error.status === 401) notice('Сеанс завершён. Войдите снова.');
+    if (error.status === 401 && form.id !== 'login-form') notice('Сеанс завершён. Войдите снова.');
     else showError(form.id, error);
   } finally {
     if (button) button.disabled = false;

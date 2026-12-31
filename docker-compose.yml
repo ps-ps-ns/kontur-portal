@@ -1,0 +1,27 @@
+services:
+  portal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: kontur-portal:local
+    container_name: kontur-portal
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8775:8775"
+    volumes:
+      - ./runtime:/app/runtime
+    environment:
+      PORTAL_INITIAL_PASSWORD: ${PORTAL_INITIAL_PASSWORD:-}
+      PORTAL_SMTP_HOST: ${PORTAL_SMTP_HOST:-}
+      PORTAL_SMTP_PORT: ${PORTAL_SMTP_PORT:-}
+      PORTAL_SMTP_USER: ${PORTAL_SMTP_USER:-}
+      PORTAL_SMTP_PASSWORD: ${PORTAL_SMTP_PASSWORD:-}
+      PORTAL_SMTP_FROM: ${PORTAL_SMTP_FROM:-}
+      PORTAL_SMTP_TLS: ${PORTAL_SMTP_TLS:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8775/api/health', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
